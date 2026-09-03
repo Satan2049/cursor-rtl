@@ -1,50 +1,50 @@
 /* Classic VS Code / Cursor side Markdown preview (webview). */
-body {
+html.cursor-rtl-markdown-on body {
     unicode-bidi: plaintext;
     text-align: start;
 }
 
-p,
-li,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-blockquote,
-th,
-td {
+html.cursor-rtl-markdown-on p,
+html.cursor-rtl-markdown-on li,
+html.cursor-rtl-markdown-on h1,
+html.cursor-rtl-markdown-on h2,
+html.cursor-rtl-markdown-on h3,
+html.cursor-rtl-markdown-on h4,
+html.cursor-rtl-markdown-on h5,
+html.cursor-rtl-markdown-on h6,
+html.cursor-rtl-markdown-on blockquote,
+html.cursor-rtl-markdown-on th,
+html.cursor-rtl-markdown-on td {
     unicode-bidi: plaintext;
     text-align: start;
 }
 
-ul,
-ol {
+html.cursor-rtl-markdown-on ul,
+html.cursor-rtl-markdown-on ol {
     padding-inline-start: 2em;
     padding-inline-end: 0;
 }
 
-pre,
-code,
-.hljs,
-.hljs-code {
+html.cursor-rtl-markdown-on pre,
+html.cursor-rtl-markdown-on code,
+html.cursor-rtl-markdown-on .hljs,
+html.cursor-rtl-markdown-on .hljs-code {
     direction: ltr !important;
     text-align: left !important;
     unicode-bidi: isolate;
 }
 
-table th[dir="rtl"],
-table td[dir="rtl"],
-p[dir="rtl"],
-li[dir="rtl"],
-h1[dir="rtl"],
-h2[dir="rtl"],
-h3[dir="rtl"],
-h4[dir="rtl"],
-h5[dir="rtl"],
-h6[dir="rtl"],
-blockquote[dir="rtl"] {
+html.cursor-rtl-markdown-on table th[dir="rtl"],
+html.cursor-rtl-markdown-on table td[dir="rtl"],
+html.cursor-rtl-markdown-on p[dir="rtl"],
+html.cursor-rtl-markdown-on li[dir="rtl"],
+html.cursor-rtl-markdown-on h1[dir="rtl"],
+html.cursor-rtl-markdown-on h2[dir="rtl"],
+html.cursor-rtl-markdown-on h3[dir="rtl"],
+html.cursor-rtl-markdown-on h4[dir="rtl"],
+html.cursor-rtl-markdown-on h5[dir="rtl"],
+html.cursor-rtl-markdown-on h6[dir="rtl"],
+html.cursor-rtl-markdown-on blockquote[dir="rtl"] {
     unicode-bidi: isolate;
     text-align: start;
 }

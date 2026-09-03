@@ -1,32 +1,19 @@
 (function() {
-    var RTL_TEXT = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u0870-\u089F\u08A0-\u08FF\uFB1D-\uFB4F\uFB50-\uFDFF\uFE70-\uFEFE]/g;
     var DIR_SELECTOR = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, ul, ol, table, th, td';
     var CODE_EXCLUDE = 'code, pre, .hljs';
+    var lastMode = '';
+    var lastThreshold = 1.5;
 
-    function getMatches(text, pattern) {
-        return text.match(pattern) || [];
-    }
-
-    function getLtrTokenWeight(token) {
-        if (/[._/\\:]/.test(token)) return 0.25;
-        if (/^[A-Z0-9-]{2,}$/.test(token)) return 0.5;
-        if (/^[a-z]+[A-Z]/.test(token)) return 0.5;
-        return 1;
+    function getDirectionApi() {
+        return window.__cursorRtlDirection;
     }
 
     function getTextDir(text) {
-        var value = text || '';
-        var rtlRuns = getMatches(value, RTL_TEXT);
-        var ltrTokens = getMatches(value, /[A-Za-z][A-Za-z0-9._/\\:-]*/g);
-        if (rtlRuns.length === 0) return 'ltr';
-        if (ltrTokens.length === 0) return 'rtl';
-
-        var rtlScore = rtlRuns.length * 1.5;
-        var ltrScore = 0;
-        for (var i = 0; i < ltrTokens.length; i++) {
-            ltrScore += getLtrTokenWeight(ltrTokens[i]);
+        var api = getDirectionApi();
+        if (api && typeof api.getTextDir === 'function') {
+            return api.getTextDir(text, lastThreshold);
         }
-        return rtlScore >= ltrScore ? 'rtl' : 'ltr';
+        return 'ltr';
     }
 
     function getMajorityDir(els) {
@@ -51,7 +38,20 @@
         return getTextDir(el.textContent || '');
     }
 
+    function clearDir() {
+        var els = document.querySelectorAll(DIR_SELECTOR + ', body');
+        for (var i = 0; i < els.length; i++) {
+            els[i].removeAttribute('dir');
+        }
+        if (document.documentElement) {
+            document.documentElement.classList.remove('cursor-rtl-markdown-on');
+        }
+    }
+
     function applyDir() {
+        if (document.documentElement) {
+            document.documentElement.classList.add('cursor-rtl-markdown-on');
+        }
         var els = document.querySelectorAll(DIR_SELECTOR);
         for (var i = 0; i < els.length; i++) {
             if (els[i].closest(CODE_EXCLUDE)) continue;
@@ -62,6 +62,55 @@
         }
     }
 
-    applyDir();
-    document.addEventListener('DOMContentLoaded', applyDir);
+    function resolveModeUrl() {
+        var scripts = document.getElementsByTagName('script');
+        for (var i = 0; i < scripts.length; i++) {
+            var src = scripts[i].src || '';
+            if (src.indexOf('markdown-preview-rtl.js') !== -1) {
+                return src.replace(/markdown-preview-rtl\.js(\?.*)?$/, 'cursor-rtl-mode.json');
+            }
+            if (src.indexOf('direction.js') !== -1) {
+                return src.replace(/direction\.js(\?.*)?$/, 'cursor-rtl-mode.json');
+            }
+        }
+        return '';
+    }
+
+    function applyConfig(config) {
+        var mode = config && config.mode;
+        if (mode === 'off') mode = 'disabled';
+        var threshold = Number(config && config.rtlThreshold);
+        lastThreshold = isFinite(threshold) ? Math.min(4, Math.max(0.5, threshold)) : 1.5;
+        lastMode = mode || 'chat';
+        if (lastMode === 'chatAndMarkdown') {
+            applyDir();
+        } else {
+            clearDir();
+        }
+    }
+
+    function refreshConfig() {
+        var url = resolveModeUrl();
+        if (!url) {
+            applyConfig({ mode: lastMode || 'chat', rtlThreshold: lastThreshold });
+            return;
+        }
+        fetch(url, { cache: 'no-store' })
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('mode file missing');
+                }
+                return response.json();
+            })
+            .then(applyConfig)
+            .catch(function() {
+                applyConfig({ mode: lastMode || 'chat', rtlThreshold: lastThreshold });
+            });
+    }
+
+    refreshConfig();
+    document.addEventListener('DOMContentLoaded', refreshConfig);
+    setTimeout(refreshConfig, 50);
+    setTimeout(refreshConfig, 200);
+    setInterval(refreshConfig, 2000);
 })();

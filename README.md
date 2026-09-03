@@ -10,9 +10,10 @@ Smart multi-language **Right-to-Left (RTL)** support for **Cursor IDE** chat, Pl
 - **Mixed-language support** — Hebrew/Arabic/Persian paragraphs align right; English-heavy content stays left
 - **Code-safe** — code blocks, terminals, tool calls, and UI controls remain LTR
 - **Plan editor support** — RTL works in Cursor Plan markdown views
-- **Markdown editor support** — per-line RTL in the Markdown source editor, Cursor's native **Preview | Markdown** editor, and the classic side preview. Only RTL-language lines align right; English stays left
-- **Status bar indicator** — click to enable, disable, or check status
+- **Markdown editor support** — optional RTL in Cursor's native **Preview** view and the classic side preview (`cursorRtl.mode`: Chat and Markdown). The **Markdown** source/edit view stays LTR so typing is not disrupted.
+- **Status bar indicator** — click to enable, disable, or check status; warns if the runtime did not load after a Cursor update
 - **Auto-reapply** — restores the patch automatically after Cursor updates (configurable)
+- **Tunable mixed-language scoring** — `cursorRtl.rtlThreshold` controls how easily mixed lines become RTL
 
 ## Requirements
 
@@ -23,12 +24,12 @@ Smart multi-language **Right-to-Left (RTL)** support for **Cursor IDE** chat, Pl
 
 ### From GitHub Release (recommended)
 
-1. Download [`cursor-rtl-1.1.2.vsix`](https://github.com/Satan2049/cursor-rtl/releases/download/v1.1.2/cursor-rtl-1.1.2.vsix) from [Releases](https://github.com/Satan2049/cursor-rtl/releases)
+1. Download [`cursor-rtl-1.2.6.vsix`](https://github.com/Satan2049/cursor-rtl/releases/download/v1.2.6/cursor-rtl-1.2.6.vsix) from [Releases](https://github.com/Satan2049/cursor-rtl/releases)
 2. Verify SHA256 (see [checksums.sha256](checksums.sha256))
 3. Install:
 
 ```powershell
-cursor --install-extension cursor-rtl-1.1.2.vsix
+cursor --install-extension cursor-rtl-1.2.6.vsix
 ```
 
 Or press **Ctrl+Shift+P** → **Extensions: Install from VSIX...** → select the file.
@@ -55,28 +56,36 @@ Press **F5** in Cursor for development, or install the generated `.vsix`.
 3. **Fully quit Cursor** (File → Exit) and reopen
 4. Open chat — RTL text aligns automatically
 
+Use the status bar or Settings (`cursorRtl.mode`): **Chat only** (default), **Chat and Markdown**, or **Disable** (temporary). **Remove patch** uninstalls the Cursor file patch; it does not uninstall the extension.
+
 ### Status bar
 
 | Indicator | Meaning |
 |-----------|---------|
-| `RTL: ON` | Patch is active |
-| `RTL: OFF` | Patch not applied — click to enable |
+| `RTL: CHAT` | Patch active, chat only |
+| `RTL: CHAT+MD` | Patch active, chat and Markdown |
+| `RTL: DISABLED` | Patch installed, RTL temporarily off |
+| `RTL: NOT INSTALLED` | Patch not applied — click to enable |
 | `RTL: UPDATE NEEDED` | Cursor was updated — click to re-apply |
+| `RTL: NO RUNTIME` | Patch is installed but the workbench RTL script was not detected |
 
 ### Commands
 
 | Command | Action |
 |---------|--------|
 | `Cursor RTL: Enable RTL Support` | Apply the RTL patch |
-| `Cursor RTL: Disable RTL Support` | Restore original Cursor files |
+| `Cursor RTL: Disable (Keep Patch)` | Temporarily stop RTL without removing the patch |
+| `Cursor RTL: Remove Patch` | Restore original Cursor files |
 | `Cursor RTL: Re-apply After Update` | Re-apply after a Cursor upgrade |
 | `Cursor RTL: Check Status` | Show patch status in Output panel |
-| `Cursor RTL: Toggle RTL Support` | Enable or disable |
+| `Cursor RTL: Toggle Disabled` | Switch between disabled and the last active mode |
 
 ## Settings
 
 | Setting | Default | Description |
 |---------|---------|-------------|
+| `cursorRtl.mode` | `chat` | **Chat only**, **Chat and Markdown**, or **Disabled** (temporary; does not remove the patch) |
+| `cursorRtl.rtlThreshold` | `1.5` | RTL-run weight versus Latin tokens (`0.5`–`4`). Higher = mixed lines more often RTL |
 | `cursorRtl.autoReapply` | `true` | Auto-reapply patch when Cursor updates overwrite `main.js` |
 | `cursorRtl.showStatusBar` | `true` | Show RTL status in the status bar |
 
@@ -85,31 +94,31 @@ Press **F5** in Cursor for development, or install the generated `.vsix`.
 Verify downloads with SHA256:
 
 ```powershell
-Get-FileHash -Path cursor-rtl-1.1.2.vsix -Algorithm SHA256
+Get-FileHash -Path cursor-rtl-1.2.6.vsix -Algorithm SHA256
 ```
 
-Expected hash for v1.1.2:
+Expected hash for v1.2.6:
 
 ```
-1FEFFE27E1E67AD4DA938817983ACDF527BB6CD81809F7BC0D1C7B27992F2C6D
+BFDC4F13B5CBE4AB1962F0861CE9891404B9F5C20EFCB9546E62C078A67B8921
 ```
 
 Official checksums: [checksums.sha256](checksums.sha256)
 
-v1.1.2 scanned clean on VirusTotal (0 detections):
+VirusTotal page for this build:
 
-https://www.virustotal.com/gui/file/1feffe27e1e67ad4da938817983acdf527bb6cd81809f7bc0d1c7b27992f2c6d
+https://www.virustotal.com/gui/file/bfdc4f13b5cbe4ab1962f0861ce9891404b9f5c20efcb9546e62c078a67b8921
 
 ## How it works
 
-This extension patches Cursor's `main.js` to load a small Electron loader. The loader injects a runtime script (`rtl.js`) into the workbench that:
+This extension patches Cursor's `main.js` to load a small Electron loader. The loader concatenates config, `rtl.css`, shared direction scoring, and `rtl.js`, then injects that payload into the workbench so it can:
 
-1. Watches the chat DOM for new messages
-2. Scores RTL vs LTR characters per text block
-3. Applies `direction: rtl` / `text-align: start` to matching elements
-4. Keeps code blocks, Monaco editors, and tool UI in LTR
+1. Watch the chat DOM for new messages
+2. Score RTL vs LTR characters per text block (`cursorRtl.rtlThreshold`)
+3. Apply `direction: rtl` / `text-align: start` to matching elements
+4. Keep code blocks, Monaco editors, and tool UI in LTR
 
-The same runtime also styles Cursor's native **Preview | Markdown** editor (without writing `dir` into ProseMirror-owned DOM). The classic Markdown side preview is styled separately through VS Code `markdown.previewStyles` / `markdown.previewScripts` contributions.
+The same runtime also styles Cursor's native **Preview | Markdown** editor (without writing `dir` into ProseMirror-owned DOM). The classic Markdown side preview uses contributed preview CSS/scripts and reads `cursor-rtl-mode.json` so Chat-only mode does not rewrite user `markdown.styles`.
 
 Original `main.js` is backed up before patching. Disabling restores from backup.
 
@@ -128,6 +137,7 @@ Original `main.js` is backed up before patching. Disabling restores from backup.
 **RTL stopped after Cursor update**
 - Click the status bar warning, or run **Re-apply After Update**
 - Enable `cursorRtl.autoReapply` for automatic restoration
+- If the bar shows **RTL: NO RUNTIME**, fully quit Cursor after re-apply so the workbench script can load
 
 **Debug log**
 - Loader writes to `~/cursor-rtl.log`

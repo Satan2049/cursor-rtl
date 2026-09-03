@@ -25,16 +25,33 @@ const uninstallBuildOptions = {
     minify: false,
 };
 
+const directionBuildOptions = {
+    entryPoints: ['src/direction.ts'],
+    outfile: 'resources/direction.js',
+    format: 'iife',
+    globalName: '__cursorRtlDirection',
+    platform: 'browser',
+    target: 'es2019',
+    bundle: true,
+    sourcemap: false,
+    minify: false,
+};
+
 async function main() {
     if (watch) {
-        const ctx = await esbuild.context(buildOptions);
-        await ctx.watch();
+        const [extensionCtx, directionCtx] = await Promise.all([
+            esbuild.context(buildOptions),
+            esbuild.context(directionBuildOptions),
+        ]);
+        await Promise.all([extensionCtx.watch(), directionCtx.watch()]);
         console.log('Watching for changes...');
-    } else {
-        await esbuild.build(buildOptions);
-        await esbuild.build(uninstallBuildOptions);
-        console.log('Build complete.');
+        return;
     }
+
+    await esbuild.build(buildOptions);
+    await esbuild.build(uninstallBuildOptions);
+    await esbuild.build(directionBuildOptions);
+    console.log('Build complete.');
 }
 
 main().catch((error) => {

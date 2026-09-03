@@ -5,3 +5,5 @@ node_modules
 *.vsix
 .cursor/
 agent-tools/
+resources/cursor-rtl-mode.json
+resources/direction.js

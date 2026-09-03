@@ -6,6 +6,8 @@
     var LOG_PREFIX = "[Cursor RTL Loader]";
     var homeDir = os.homedir();
     var LOG_FILE = path.join(homeDir, "cursor-rtl.log");
+    var HEALTH_FILE = path.join(__dirname, "cursor-rtl-health.json");
+    var MODE_FILE = path.join(__dirname, "cursor-rtl-mode.json");
 
     function log() {
         var args = Array.prototype.slice.call(arguments);
@@ -20,7 +22,7 @@
         console.warn(LOG_PREFIX, "FATAL: cannot write log to", LOG_FILE, initErr.message);
     }
 
-    log("pid=" + process.pid, "version=1.0.0");
+    log("pid=" + process.pid, "version=1.2.6");
 
     var electron;
     try {
@@ -31,7 +33,7 @@
         return;
     }
 
-    function findRtlScript() {
+    function findRtlDir() {
         var args = process.argv;
         var extDir = "";
         for (var i = 0; i < args.length; i++) {
@@ -54,14 +56,28 @@
                 .sort();
             log("cursor-rtl dirs found:", JSON.stringify(dirs));
             if (dirs.length > 0) {
-                var rtlPath = path.join(extDir, dirs[dirs.length - 1], "resources", "rtl.js");
-                log("rtl.js path:", rtlPath, "exists:", fs.existsSync(rtlPath));
-                return rtlPath;
+                return path.join(extDir, dirs[dirs.length - 1], "resources");
             }
         } catch (e) {
-            log("findRtlScript error:", e.message);
+            log("findRtlDir error:", e.message);
         }
         return "";
+    }
+
+    function readConfig() {
+        var allowed = { off: true, disabled: true, chat: true, chatAndMarkdown: true };
+        var config = { mode: "chat", rtlThreshold: 1.5 };
+        try {
+            var parsed = JSON.parse(fs.readFileSync(MODE_FILE, "utf-8"));
+            if (parsed && allowed[parsed.mode]) {
+                config.mode = parsed.mode === "off" ? "disabled" : parsed.mode;
+            }
+            var threshold = Number(parsed && parsed.rtlThreshold);
+            if (isFinite(threshold)) {
+                config.rtlThreshold = Math.min(4, Math.max(0.5, threshold));
+            }
+        } catch (e) {}
+        return config;
     }
 
     function isWorkbenchUrl(url) {
@@ -72,16 +88,36 @@
         return wc.executeJavaScript('typeof window.__cursorRtlScanAll === "function"');
     }
 
+    function buildPayload() {
+        var rtlDir = findRtlDir();
+        if (!rtlDir) return "";
+        var rtlPath = path.join(rtlDir, "rtl.js");
+        var cssPath = path.join(rtlDir, "rtl.css");
+        var directionPath = path.join(rtlDir, "direction.js");
+        if (!fs.existsSync(rtlPath)) {
+            log("rtl.js NOT FOUND in", rtlDir);
+            return "";
+        }
+        var config = readConfig();
+        var css = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, "utf-8") : "";
+        var direction = fs.existsSync(directionPath) ? fs.readFileSync(directionPath, "utf-8") : "";
+        var rtl = fs.readFileSync(rtlPath, "utf-8");
+        return (
+            "window.__cursorRtlMode=" + JSON.stringify(config.mode) + ";" +
+            "window.__cursorRtlThreshold=" + JSON.stringify(config.rtlThreshold) + ";" +
+            "window.__cursorRtlCss=" + JSON.stringify(css) + ";" +
+            direction + "\n" + rtl
+        );
+    }
+
     function runRtlScript(wc, label, currentUrl) {
-        var rtlPath = findRtlScript();
-        if (!rtlPath) {
-            log(label, "rtl.js NOT FOUND");
+        var payload = buildPayload();
+        if (!payload) {
             wc.__rtlInjecting = false;
             return;
         }
-        var script = fs.readFileSync(rtlPath, "utf-8");
-        log(label, "calling executeJavaScript, script length:", script.length);
-        wc.executeJavaScript(script)
+        log(label, "calling executeJavaScript, script length:", payload.length, "mode:", readConfig().mode);
+        wc.executeJavaScript(payload)
             .then(function() { return isRtlRuntimeAlive(wc); })
             .then(function(alive) {
                 wc.__rtlInjecting = false;
@@ -133,6 +169,73 @@
             wc.__rtlInjecting = false;
             wc.__rtlInjectedUrl = "";
             log(label, "inject error:", e.message);
+        }
+    }
+
+    function forEachWorkbench(fn) {
+        try {
+            var windows = electron.BrowserWindow.getAllWindows();
+            for (var i = 0; i < windows.length; i++) {
+                var wc = windows[i] && windows[i].webContents;
+                if (!wc || wc.isDestroyed()) continue;
+                var url = "";
+                try { url = wc.getURL ? wc.getURL() : ""; } catch (e) { url = ""; }
+                if (!isWorkbenchUrl(url)) continue;
+                fn(wc);
+            }
+        } catch (e) {
+            log("forEachWorkbench error:", e.message);
+        }
+    }
+
+    function pushConfigToWorkbenches() {
+        var config = readConfig();
+        var script =
+            "window.__cursorRtlThreshold=" + JSON.stringify(config.rtlThreshold) + ";" +
+            "if (typeof window.__cursorRtlSetThreshold === 'function') window.__cursorRtlSetThreshold(" + JSON.stringify(config.rtlThreshold) + ");" +
+            "if (typeof window.__cursorRtlSetMode === 'function') window.__cursorRtlSetMode(" + JSON.stringify(config.mode) + ");";
+        forEachWorkbench(function(wc) {
+            wc.executeJavaScript(script).catch(function() {});
+        });
+    }
+
+    function writeHealth(payload) {
+        try {
+            fs.writeFileSync(HEALTH_FILE, JSON.stringify(payload));
+        } catch (e) {}
+    }
+
+    function pollHealth() {
+        var probed = false;
+        forEachWorkbench(function(wc) {
+            probed = true;
+            wc.executeJavaScript("typeof window.__cursorRtlGetHealth === 'function' ? window.__cursorRtlGetHealth() : null")
+                .then(function(health) {
+                    if (health && typeof health === "object") {
+                        health.loaderSeen = true;
+                        writeHealth(health);
+                    } else {
+                        writeHealth({ loaded: false, ts: Date.now(), loaderSeen: true });
+                    }
+                })
+                .catch(function() {
+                    writeHealth({ loaded: false, ts: Date.now(), loaderSeen: true });
+                });
+        });
+        if (!probed) {
+            writeHealth({ loaded: false, ts: Date.now(), loaderSeen: false });
+        }
+    }
+
+    function watchConfig() {
+        try {
+            fs.watch(__dirname, function(eventType, filename) {
+                if (!filename || String(filename).indexOf("cursor-rtl-mode.json") === -1) return;
+                log("mode file changed:", eventType, filename);
+                pushConfigToWorkbenches();
+            });
+        } catch (e) {
+            log("watch config failed:", e.message);
         }
     }
 
@@ -203,5 +306,8 @@
         log("getAllWindows error:", e.message);
     }
 
+    watchConfig();
+    setInterval(pollHealth, 4000);
+    setTimeout(pollHealth, 1500);
     log("loader setup complete.");
 })();

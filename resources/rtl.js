@@ -1,11 +1,20 @@
 (function() {
     var RTL_LOG = "[Cursor RTL]";
-    if (typeof window.__cursorRtlScanAll === 'function') {
-        window.__cursorRtlScanAll();
-        console.log(RTL_LOG, "re-inject: refreshed existing runtime");
+    function normalizeMode(value) {
+        if (value === 'off' || value === 'disabled') return 'disabled';
+        if (value === 'chat' || value === 'chatAndMarkdown') return value;
+        return 'chat';
+    }
+    window.__cursorRtlMode = normalizeMode(window.__cursorRtlMode);
+    if (typeof window.__cursorRtlSetMode === 'function') {
+        if (typeof window.__cursorRtlSetThreshold === 'function') {
+            window.__cursorRtlSetThreshold(window.__cursorRtlThreshold);
+        }
+        window.__cursorRtlSetMode(window.__cursorRtlMode);
+        console.log(RTL_LOG, "re-inject: mode", window.__cursorRtlMode);
         return;
     }
-    console.log(RTL_LOG, "rtl.js started at", new Date().toISOString());
+    console.log(RTL_LOG, "rtl.js started at", new Date().toISOString(), "mode", window.__cursorRtlMode);
 
     function removeExistingCursorRtlStyles() {
         var styles = document.querySelectorAll('style');
@@ -26,685 +35,7 @@
 
     const style = document.createElement('style');
     style.setAttribute('data-cursor-rtl-style', 'true');
-    style.textContent = `
-        .aislash-editor-input[dir="rtl"] .aislash-editor-placeholder,
-        .aislash-editor-input:has(p[dir="rtl"]) .aislash-editor-placeholder,
-        .aislash-editor-placeholder[dir="rtl"] {
-            right: 15px !important;
-            left: auto !important;
-        }
-
-        .aislash-editor-input p,
-        .aislash-editor-input-readonly p {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        .ui-prompt-input-editor__input,
-        .ui-prompt-input-editor__input > p,
-        .ui-prompt-input-tiptap-readonly__content,
-        .ui-prompt-input-tiptap-readonly__content > p {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        .composer-rendered-message .composer-human-message div:has(> div > .aislash-editor-input-readonly),
-        .composer-rendered-message .composer-human-message div:has(> div > .aislash-editor-input) {
-            flex-grow: 1 !important;
-        }
-
-        .markdown-root ul,
-        .markdown-root ol,
-        .markdown-lexical-editor-container ul,
-        .markdown-lexical-editor-container ol,
-        .plan-editor ul,
-        .plan-editor ol,
-        .ui-plan-editor ul,
-        .ui-plan-editor ol,
-        .markdown-editor-react ul,
-        .markdown-editor-react ol,
-        .markdown-editor-react__richtext-content ul,
-        .markdown-editor-react__richtext-content ol {
-            padding-inline-start: 20px !important;
-            padding-inline-end: 0 !important;
-        }
-
-        .markdown-root strong,
-        .markdown-root em,
-        .markdown-lexical-editor-container strong,
-        .markdown-lexical-editor-container em,
-        .plan-editor strong,
-        .plan-editor em,
-        .ui-plan-editor strong,
-        .ui-plan-editor em,
-        .markdown-editor-react strong,
-        .markdown-editor-react em,
-        .markdown-editor-react__richtext-content strong,
-        .markdown-editor-react__richtext-content em {
-            unicode-bidi: isolate !important;
-        }
-
-        .markdown-table-container {
-            direction: ltr !important;
-            overflow-x: auto !important;
-            max-width: 100% !important;
-            display: block !important;
-            border-radius: 4px;
-        }
-
-        .markdown-root table,
-        .markdown-section table,
-        .markdown-lexical-editor-container table,
-        .composer-rendered-message table,
-        .plan-editor table,
-        .ui-plan-editor table,
-        .ui-rich-text-editor.plan-editor__richtext table,
-        .plan-editor .tiptap.ProseMirror table,
-        .ui-plan-editor .tiptap.ProseMirror table,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table,
-        .markdown-editor-react table,
-        .markdown-editor-react__richtext-content table,
-        table.markdown-table {
-            width: max-content !important;
-            min-width: 100% !important;
-            border-collapse: collapse !important;
-        }
-
-        .markdown-root table th,
-        .markdown-root table td,
-        .markdown-section table th,
-        .markdown-section table td,
-        .markdown-lexical-editor-container table th,
-        .markdown-lexical-editor-container table td,
-        .composer-rendered-message table th,
-        .composer-rendered-message table td,
-        .plan-editor table th,
-        .plan-editor table td,
-        .plan-editor table th > p,
-        .plan-editor table td > p,
-        .ui-plan-editor table th,
-        .ui-plan-editor table td,
-        .ui-plan-editor table th > p,
-        .ui-plan-editor table td > p,
-        .ui-rich-text-editor.plan-editor__richtext table th,
-        .ui-rich-text-editor.plan-editor__richtext table td,
-        .ui-rich-text-editor.plan-editor__richtext table th > p,
-        .ui-rich-text-editor.plan-editor__richtext table td > p,
-        .plan-editor .tiptap.ProseMirror table th,
-        .plan-editor .tiptap.ProseMirror table td,
-        .plan-editor .tiptap.ProseMirror table th > p,
-        .plan-editor .tiptap.ProseMirror table td > p,
-        .ui-plan-editor .tiptap.ProseMirror table th,
-        .ui-plan-editor .tiptap.ProseMirror table td,
-        .ui-plan-editor .tiptap.ProseMirror table th > p,
-        .ui-plan-editor .tiptap.ProseMirror table td > p,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table th,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table td,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table th > p,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table td > p,
-        .markdown-editor-react table th,
-        .markdown-editor-react table td,
-        .markdown-editor-react table th > p,
-        .markdown-editor-react table td > p,
-        .markdown-editor-react__richtext-content table th,
-        .markdown-editor-react__richtext-content table td,
-        .markdown-editor-react__richtext-content table th > p,
-        .markdown-editor-react__richtext-content table td > p,
-        .markdown-table th,
-        .markdown-table td {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        .markdown-root table th > p,
-        .markdown-root table td > p,
-        .markdown-section table th > p,
-        .markdown-section table td > p,
-        .markdown-lexical-editor-container table th > p,
-        .markdown-lexical-editor-container table td > p,
-        .composer-rendered-message table th > p,
-        .composer-rendered-message table td > p,
-        .plan-editor table th > p,
-        .plan-editor table td > p,
-        .ui-plan-editor table th > p,
-        .ui-plan-editor table td > p,
-        .ui-rich-text-editor.plan-editor__richtext table th > p,
-        .ui-rich-text-editor.plan-editor__richtext table td > p,
-        .plan-editor .tiptap.ProseMirror table th > p,
-        .plan-editor .tiptap.ProseMirror table td > p,
-        .ui-plan-editor .tiptap.ProseMirror table th > p,
-        .ui-plan-editor .tiptap.ProseMirror table td > p,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table th > p,
-        .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table td > p,
-        .markdown-editor-react table th > p,
-        .markdown-editor-react table td > p,
-        .markdown-editor-react__richtext-content table th > p,
-        .markdown-editor-react__richtext-content table td > p,
-        .markdown-table th > p,
-        .markdown-table td > p {
-            border: 0 !important;
-            padding: 0 !important;
-        }
-
-        code,
-        pre,
-        .markdown-code-outer-container,
-        .cursor-code-block-content,
-        .monaco-editor {
-            direction: ltr !important;
-            text-align: left !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .monaco-editor .view-lines .view-line[dir="rtl"] {
-            direction: rtl !important;
-            text-align: right !important;
-            unicode-bidi: isolate !important;
-            box-sizing: border-box !important;
-            padding-right: 24px !important;
-        }
-
-        .monaco-editor .view-lines .view-line[dir="rtl"] > span {
-            margin-right: 24px !important;
-        }
-
-        .monaco-editor .view-lines .view-line[dir="ltr"] {
-            direction: ltr !important;
-            text-align: left !important;
-            unicode-bidi: isolate !important;
-            padding-right: 0 !important;
-        }
-
-        .monaco-editor .view-lines .view-line[dir="ltr"] > span {
-            margin-right: 0 !important;
-        }
-
-        .markdown-root code,
-        .markdown-lexical-editor-code-block {
-            display: inline-block;
-            direction: ltr;
-        }
-
-        #composer-toolbar-section,
-        .composer-questionnaire-toolbar,
-        .composer-questionnaire-toolbar-title,
-        .composer-questionnaire-toolbar-question,
-        .composer-questionnaire-toolbar-question-label,
-        .composer-questionnaire-toolbar-option-label,
-        .composer-questionnaire-toolbar-freeform-input,
-        .user-questionnaire-answers-body,
-        .user-questionnaire-answer-item,
-        .user-questionnaire-question-text,
-        .user-questionnaire-answer-text,
-        .ui-tray,
-        .ui-tray-header,
-        .ui-tray-header__label,
-        .ui-tray-step,
-        .ui-tray-step__header,
-        .ui-tray-step__title,
-        .ui-tray-step__options,
-        .ui-tray-option,
-        .ui-tray-option__label,
-        .ui-tray-actions {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        .ui-tray-option {
-            margin-left: 0 !important;
-            margin-inline-start: -6px !important;
-            padding-left: 0 !important;
-            padding-inline-start: 6px !important;
-            align-items: flex-start !important;
-            flex-direction: row !important;
-            justify-content: flex-start !important;
-        }
-
-        .ui-tray-actions {
-            padding-left: 0 !important;
-            padding-right: 0 !important;
-            padding-inline-start: var(--cursor-spacing-3, 12px) !important;
-            padding-inline-end: var(--cursor-spacing-2, 8px) !important;
-        }
-
-        .composer-questionnaire-toolbar-header {
-            display: flex !important;
-            flex-direction: row !important;
-            justify-content: space-between !important;
-            margin-left: 0 !important;
-            margin-inline-start: 4px !important;
-        }
-
-        .composer-questionnaire-toolbar-question {
-            margin-left: 0 !important;
-            margin-inline-start: 4px !important;
-        }
-
-        .composer-questionnaire-toolbar-question-label {
-            margin-left: 0 !important;
-            margin-inline-start: 6px !important;
-        }
-
-        .composer-questionnaire-toolbar-question-number {
-            text-align: start !important;
-        }
-
-        .composer-questionnaire-toolbar-options {
-            margin-left: 0 !important;
-            margin-inline-start: -4px !important;
-        }
-
-        .composer-questionnaire-toolbar-stepper {
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            margin-inline-start: auto !important;
-            margin-inline-end: 2px !important;
-        }
-
-        .composer-questionnaire-toolbar-option {
-            display: flex !important;
-            flex-direction: row !important;
-            align-items: flex-start !important;
-            justify-content: flex-start !important;
-        }
-
-        .composer-questionnaire-toolbar-option-label {
-            margin-inline-end: 8px !important;
-            margin-inline-start: 0 !important;
-        }
-
-        .composer-questionnaire-toolbar-actions {
-            display: flex !important;
-            justify-content: flex-end !important;
-        }
-
-        #composer-toolbar-section[dir="rtl"],
-        .composer-questionnaire-toolbar[dir="rtl"],
-        .composer-questionnaire-toolbar[dir="rtl"] .composer-questionnaire-toolbar-questions,
-        .composer-questionnaire-toolbar[dir="rtl"] .composer-questionnaire-toolbar-question,
-        .composer-questionnaire-toolbar[dir="rtl"] .composer-questionnaire-toolbar-options,
-        .user-questionnaire-question-text[dir="rtl"],
-        .user-questionnaire-answer-text[dir="rtl"],
-        .user-questionnaire-question-text[dir="rtl"] .markdown-root {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .composer-ask-question-tool-call-block,
-        .composer-ask-question-tool-call-block .composer-tool-call-block-card,
-        .composer-ask-question-tool-call-block .composer-tool-call-simple-layout-body {
-            direction: ltr !important;
-            unicode-bidi: isolate !important;
-        }
-
-        .composer-ask-question-tool-call-block .composer-tool-call-block-card {
-            padding-left: 0 !important;
-            padding-inline-start: 10px !important;
-        }
-
-        .composer-ask-question-tool-call-block .composer-tool-call-simple-layout-body {
-            padding: 0 !important;
-            padding-inline-start: 6px !important;
-        }
-
-        .composer-ask-question-tool-call-block .composer-tool-call-simple-layout-header,
-        .composer-ask-question-tool-call-block .composer-tool-call-simple-layout-header-content {
-            direction: ltr !important;
-            unicode-bidi: isolate !important;
-        }
-
-        .composer-ask-question-tool-call-block .composer-tool-call-simple-layout-header {
-            flex-direction: row !important;
-        }
-
-        .composer-ask-question-tool-call-block .composer-tool-call-simple-layout-header-right {
-            margin-left: 0 !important;
-            margin-inline-start: auto !important;
-        }
-
-        .composer-tool-call-simple-layout-body:has(.composer-questionnaire-toolbar[dir="rtl"]) {
-            direction: rtl !important;
-            padding: 0 !important;
-            padding-inline-start: 6px !important;
-        }
-
-        .ui-tray[dir="rtl"],
-        .ui-tray[dir="rtl"] .ui-tray-header,
-        .ui-tray[dir="rtl"] .ui-tray-header__title-section,
-        .ui-tray[dir="rtl"] .ui-tray-header__label,
-        .ui-tray[dir="rtl"] .ui-tray-header__right,
-        .ui-tray[dir="rtl"] .ui-tray-step,
-        .ui-tray[dir="rtl"] .ui-tray-step__header,
-        .ui-tray[dir="rtl"] .ui-tray-step__title,
-        .ui-tray[dir="rtl"] .ui-tray-step__options,
-        .ui-tray[dir="rtl"] .ui-tray-actions,
-        .ui-tray-step[dir="rtl"],
-        .ui-tray-step[dir="rtl"] .ui-tray-step__title,
-        .agent-panel-followup-header-tray-stack[dir="rtl"] .ui-tray,
-        .ui-prompt-input-header-tray__tray[dir="rtl"] .ui-tray {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .ui-tray[dir="rtl"] .ui-tray-step__title,
-        .ui-tray-step[dir="rtl"] .ui-tray-step__title {
-            width: 100% !important;
-            max-width: 100% !important;
-        }
-
-        .ui-tray[dir="rtl"] .ui-tray-header__counter,
-        .ui-tray[dir="rtl"] .ui-tray-header__stepper {
-            direction: ltr !important;
-            unicode-bidi: isolate !important;
-        }
-
-        .ui-tray-option[dir="ltr"],
-        .ui-tray-option[dir="ltr"] .ui-tray-option__label,
-        .ui-tray-option[dir="ltr"] .ui-tray-option__badge,
-        .composer-questionnaire-toolbar-option[dir="ltr"],
-        .composer-questionnaire-toolbar-option[dir="ltr"] .composer-questionnaire-toolbar-option-label,
-        .composer-questionnaire-toolbar-option[dir="ltr"] .composer-questionnaire-toolbar-option-letter {
-            direction: ltr !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .ui-tray-option[dir="rtl"],
-        .ui-tray-option[dir="rtl"] .ui-tray-option__label,
-        .ui-tray-option[dir="rtl"] .ui-tray-option__badge,
-        .composer-questionnaire-toolbar-option[dir="rtl"],
-        .composer-questionnaire-toolbar-option[dir="rtl"] .composer-questionnaire-toolbar-option-label,
-        .composer-questionnaire-toolbar-option[dir="rtl"] .composer-questionnaire-toolbar-option-letter {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .ui-tray-option__label[dir="ltr"],
-        .composer-questionnaire-toolbar-option-label[dir="ltr"] {
-            direction: ltr !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .ui-tray-option__label[dir="rtl"],
-        .composer-questionnaire-toolbar-option-label[dir="rtl"] {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .plan-todos-section[dir="rtl"],
-        .plan-todos-section__phase[dir="rtl"],
-        .plan-todos-section__phase-list[dir="rtl"],
-        .plan-list-row[dir="rtl"],
-        .plan-list-row__text[dir="rtl"] {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .plan-todos-section[dir="rtl"] .plan-todos-section__phase-header,
-        .plan-todos-section__phase[dir="rtl"] .plan-todos-section__phase-header,
-        .plan-todos-section__phase-list[dir="rtl"] .plan-list-row[dir="rtl"],
-        .plan-list-row.plan-todo__row[dir="rtl"] {
-            direction: rtl !important;
-            flex-direction: row !important;
-            text-align: start !important;
-        }
-
-        .plan-list-row[dir="rtl"] .plan-list-row__text,
-        .plan-list-row__text[dir="rtl"] {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .plan-todos-section[dir="rtl"],
-        .plan-todos-section__phase[dir="rtl"],
-        .plan-todos-section__phase-list[dir="rtl"],
-        .plan-todos-section[class*="todo" i][dir="rtl"],
-        .plan-todos-section__phase[class*="todo" i][dir="rtl"],
-        .plan-todos-section__phase-list[class*="todo" i][dir="rtl"] {
-            flex-direction: column !important;
-        }
-
-        .composer-create-plan-todos[dir="rtl"],
-        .composer-create-plan-todos[class*="todo" i][dir="rtl"],
-        .composer-create-plan-todos-list[dir="rtl"],
-        .composer-create-plan-todos-list[class*="todo" i][dir="rtl"] {
-            direction: rtl !important;
-            flex-direction: column !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .composer-create-plan-todo-item[dir="rtl"],
-        .composer-create-plan-todo-item[class*="todo" i][dir="rtl"] {
-            direction: rtl !important;
-            flex-direction: row !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .composer-create-plan-todo-content[dir="rtl"] {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .composer-rendered-message [class*="todo" i][class*="row" i][dir="rtl"],
-        .composer-rendered-message [class*="todo" i][class*="item" i][dir="rtl"],
-        .composer-rendered-message [class*="todo" i][class*="text" i][dir="rtl"],
-        .human-message-with-todos-wrapper [class*="todo" i][class*="row" i][dir="rtl"],
-        .human-message-with-todos-wrapper [class*="todo" i][class*="item" i][dir="rtl"],
-        .human-message-with-todos-wrapper [class*="todo" i][class*="text" i][dir="rtl"] {
-            direction: rtl !important;
-            text-align: start !important;
-            unicode-bidi: plaintext !important;
-        }
-
-        .composer-rendered-message [class*="todo" i][class*="row" i][dir="rtl"],
-        .composer-rendered-message [class*="todo" i][class*="item" i][dir="rtl"],
-        .human-message-with-todos-wrapper [class*="todo" i][class*="row" i][dir="rtl"],
-        .human-message-with-todos-wrapper [class*="todo" i][class*="item" i][dir="rtl"] {
-            flex-direction: row !important;
-        }
-
-        .markdown-root p,
-        .markdown-root li,
-        .markdown-root h1,
-        .markdown-root h2,
-        .markdown-root h3,
-        .markdown-root h4,
-        .markdown-root h5,
-        .markdown-root h6,
-        .markdown-root blockquote,
-        .markdown-root > div {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        [data-sd-animate="true"],
-        [data-streamdown] {
-            unicode-bidi: normal !important;
-        }
-
-        .composer-human-message-content,
-        .composer-human-message .justify-between {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        .agent-panel .markdown-root > div,
-        .agent-panel .markdown-root p,
-        .agent-panel .markdown-root li,
-        .agent-panel .markdown-root h1,
-        .agent-panel .markdown-root h2,
-        .agent-panel .markdown-root h3,
-        .agent-panel .markdown-root h4,
-        .agent-panel .markdown-root h5,
-        .agent-panel .markdown-root h6,
-        .agent-panel .markdown-root blockquote,
-        .agent-panel .markdown-section {
-            unicode-bidi: plaintext !important;
-            text-align: start !important;
-        }
-
-        .plan-editor .ProseMirror > h1,
-        .plan-editor .ProseMirror > h2,
-        .plan-editor .ProseMirror > h3,
-        .plan-editor .ProseMirror > h4,
-        .plan-editor .ProseMirror > h5,
-        .plan-editor .ProseMirror > h6,
-        .plan-editor .ProseMirror > p,
-        .plan-editor .ProseMirror > blockquote,
-        .plan-editor .ProseMirror li > p,
-        .ui-plan-editor .ProseMirror > h1,
-        .ui-plan-editor .ProseMirror > h2,
-        .ui-plan-editor .ProseMirror > h3,
-        .ui-plan-editor .ProseMirror > h4,
-        .ui-plan-editor .ProseMirror > h5,
-        .ui-plan-editor .ProseMirror > h6,
-        .ui-plan-editor .ProseMirror > p,
-        .ui-plan-editor .ProseMirror > blockquote,
-        .ui-plan-editor .ProseMirror li > p,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > h1,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > h2,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > h3,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > h4,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > h5,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > h6,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > p,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror > blockquote,
-        .ui-rich-text-editor.plan-editor__richtext .ProseMirror li > p,
-        .markdown-editor-react .ProseMirror > h1,
-        .markdown-editor-react .ProseMirror > h2,
-        .markdown-editor-react .ProseMirror > h3,
-        .markdown-editor-react .ProseMirror > h4,
-        .markdown-editor-react .ProseMirror > h5,
-        .markdown-editor-react .ProseMirror > h6,
-        .markdown-editor-react .ProseMirror > p,
-        .markdown-editor-react .ProseMirror > blockquote,
-        .markdown-editor-react .ProseMirror li > p,
-        .markdown-editor-react__richtext-content.ProseMirror > h1,
-        .markdown-editor-react__richtext-content.ProseMirror > h2,
-        .markdown-editor-react__richtext-content.ProseMirror > h3,
-        .markdown-editor-react__richtext-content.ProseMirror > h4,
-        .markdown-editor-react__richtext-content.ProseMirror > h5,
-        .markdown-editor-react__richtext-content.ProseMirror > h6,
-        .markdown-editor-react__richtext-content.ProseMirror > p,
-        .markdown-editor-react__richtext-content.ProseMirror > blockquote,
-        .markdown-editor-react__richtext-content.ProseMirror li > p,
-        .tiptap.ProseMirror > h1,
-        .tiptap.ProseMirror > h2,
-        .tiptap.ProseMirror > h3,
-        .tiptap.ProseMirror > h4,
-        .tiptap.ProseMirror > h5,
-        .tiptap.ProseMirror > h6,
-        .tiptap.ProseMirror > p,
-        .tiptap.ProseMirror > blockquote,
-        .tiptap.ProseMirror li > p {
-            unicode-bidi: isolate !important;
-            text-align: start !important;
-        }
-
-        .markdown-root p[dir="rtl"],
-        .markdown-root > div[dir="rtl"],
-        .markdown-root li[dir="rtl"],
-        .markdown-root h1[dir="rtl"],
-        .markdown-root h2[dir="rtl"],
-        .markdown-root h3[dir="rtl"],
-        .markdown-root h4[dir="rtl"],
-        .markdown-root h5[dir="rtl"],
-        .markdown-root h6[dir="rtl"],
-        .markdown-root blockquote[dir="rtl"],
-        .markdown-root table th[dir="rtl"],
-        .markdown-root table td[dir="rtl"],
-        .markdown-lexical-editor-container p[dir="rtl"],
-        .markdown-lexical-editor-container li[dir="rtl"],
-        .markdown-lexical-editor-container h1[dir="rtl"],
-        .markdown-lexical-editor-container h2[dir="rtl"],
-        .markdown-lexical-editor-container h3[dir="rtl"],
-        .markdown-lexical-editor-container h4[dir="rtl"],
-        .markdown-lexical-editor-container h5[dir="rtl"],
-        .markdown-lexical-editor-container h6[dir="rtl"],
-        .markdown-lexical-editor-container blockquote[dir="rtl"],
-        .markdown-lexical-editor-container table th[dir="rtl"],
-        .markdown-lexical-editor-container table td[dir="rtl"],
-        .composer-rendered-message table th[dir="rtl"],
-        .composer-rendered-message table td[dir="rtl"],
-        .markdown-table th[dir="rtl"],
-        .markdown-table td[dir="rtl"],
-        .plan-editor p[dir="rtl"],
-        .plan-editor li[dir="rtl"],
-        .plan-editor h1[dir="rtl"],
-        .plan-editor h2[dir="rtl"],
-        .plan-editor h3[dir="rtl"],
-        .plan-editor h4[dir="rtl"],
-        .plan-editor h5[dir="rtl"],
-        .plan-editor h6[dir="rtl"],
-        .plan-editor blockquote[dir="rtl"],
-        .ui-plan-editor p[dir="rtl"],
-        .ui-plan-editor li[dir="rtl"],
-        .ui-plan-editor h1[dir="rtl"],
-        .ui-plan-editor h2[dir="rtl"],
-        .ui-plan-editor h3[dir="rtl"],
-        .ui-plan-editor h4[dir="rtl"],
-        .ui-plan-editor h5[dir="rtl"],
-        .ui-plan-editor h6[dir="rtl"],
-        .ui-plan-editor blockquote[dir="rtl"],
-        .tiptap.ProseMirror > p[dir="rtl"],
-        .tiptap.ProseMirror > h1[dir="rtl"],
-        .tiptap.ProseMirror > h2[dir="rtl"],
-        .tiptap.ProseMirror > h3[dir="rtl"],
-        .tiptap.ProseMirror > h4[dir="rtl"],
-        .tiptap.ProseMirror > h5[dir="rtl"],
-        .tiptap.ProseMirror > h6[dir="rtl"],
-        .tiptap.ProseMirror > blockquote[dir="rtl"],
-        .tiptap.ProseMirror li[dir="rtl"],
-        .tiptap.ProseMirror li > p[dir="rtl"],
-        .markdown-editor-react p[dir="rtl"],
-        .markdown-editor-react li[dir="rtl"],
-        .markdown-editor-react h1[dir="rtl"],
-        .markdown-editor-react h2[dir="rtl"],
-        .markdown-editor-react h3[dir="rtl"],
-        .markdown-editor-react h4[dir="rtl"],
-        .markdown-editor-react h5[dir="rtl"],
-        .markdown-editor-react h6[dir="rtl"],
-        .markdown-editor-react blockquote[dir="rtl"],
-        .markdown-editor-react__richtext-content p[dir="rtl"],
-        .markdown-editor-react__richtext-content li[dir="rtl"],
-        .markdown-editor-react__richtext-content h1[dir="rtl"],
-        .markdown-editor-react__richtext-content h2[dir="rtl"],
-        .markdown-editor-react__richtext-content h3[dir="rtl"],
-        .markdown-editor-react__richtext-content h4[dir="rtl"],
-        .markdown-editor-react__richtext-content h5[dir="rtl"],
-        .markdown-editor-react__richtext-content h6[dir="rtl"],
-        .markdown-editor-react__richtext-content blockquote[dir="rtl"],
-        .ui-prompt-input-editor__input[dir="rtl"],
-        .ui-prompt-input-editor__input > p[dir="rtl"],
-        .ui-prompt-input-tiptap-readonly__content[dir="rtl"],
-        .ui-prompt-input-tiptap-readonly__content > p[dir="rtl"],
-        .composer-human-message-content[dir="rtl"],
-        .composer-human-message .justify-between[dir="rtl"],
-        .agent-panel .markdown-root > div[dir="rtl"],
-        .agent-panel .markdown-root p[dir="rtl"],
-        .agent-panel .markdown-root li[dir="rtl"],
-        .agent-panel .markdown-root h1[dir="rtl"],
-        .agent-panel .markdown-root h2[dir="rtl"],
-        .agent-panel .markdown-root h3[dir="rtl"],
-        .agent-panel .markdown-root h4[dir="rtl"],
-        .agent-panel .markdown-root h5[dir="rtl"],
-        .agent-panel .markdown-root h6[dir="rtl"],
-        .agent-panel .markdown-root blockquote[dir="rtl"],
-        .agent-panel .markdown-section[dir="rtl"] {
-            unicode-bidi: isolate !important;
-            text-align: start !important;
-        }
-    `;
+    style.textContent = window.__cursorRtlCss || '';
     document.head.appendChild(style);
     const planStyle = document.createElement('style');
     planStyle.setAttribute('data-cursor-rtl-plan-style', 'true');
@@ -916,66 +247,43 @@
        TipTap editors). Plan-rendered TipTap, native Markdown preview, and Agent
        Window prompt input are allowed below because they need per-element
        direction while editing. */
-    var TIPTAP_RICHTEXT_ALLOW = [
+    var TIPTAP_PLAN_ALLOW = [
         '.plan-editor .tiptap.ProseMirror',
         '.ui-plan-editor .tiptap.ProseMirror',
-        '.ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror',
+        '.ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror'
+    ].join(', ');
+    var TIPTAP_MARKDOWN_ALLOW = [
         '.markdown-editor-react .tiptap.ProseMirror',
         '.markdown-editor-react__richtext-content.tiptap.ProseMirror',
         '.markdown-editor-react__richtext-content .tiptap.ProseMirror'
     ].join(', ');
     var TIPTAP_PROMPT_ALLOW = '.ui-prompt-input .tiptap.ProseMirror, .agent-prompt-input-root .tiptap.ProseMirror, .composer-questionnaire-toolbar .tiptap.ProseMirror';
     var CODE_EXCLUDE = 'code, pre, .markdown-code-outer-container, .cursor-code-block-content, .markdown-lexical-editor-code-block';
-    var RICHTEXT_CONTEXT = [
-        '.plan-editor',
-        '.ui-plan-editor',
-        '.ui-rich-text-editor.plan-editor__richtext',
-        '.markdown-editor-react',
-        '.markdown-editor-react__richtext',
-        '.markdown-editor-react__richtext-content'
-    ].join(', ');
+    var PLAN_CONTEXT = '.plan-editor, .ui-plan-editor, .ui-rich-text-editor.plan-editor__richtext';
+    var MARKDOWN_EDITOR_CONTEXT = '.markdown-editor-react, .markdown-editor-react__richtext, .markdown-editor-react__richtext-content';
 
-    var MARKDOWN_MONACO_SKIP = '.monaco-diff-editor, .terminal, .repl, .debug-hover-widget, .quick-input-widget, .suggest-widget, .editor-widget, .peekview-widget';
-    var MARKDOWN_MODE_IDS = { markdown: true, mdx: true, mdc: true };
-
-    function isMarkdownUri(uri) {
-        if (!uri) return false;
-        var decoded = uri;
-        try {
-            decoded = decodeURIComponent(uri);
-        } catch (e) {}
-        return /\.(md|markdown|mdc|mdx)([?#]|$)/i.test(decoded);
+    var MODE = normalizeMode(window.__cursorRtlMode);
+    function isChatEnabled() {
+        return MODE === 'chat' || MODE === 'chatAndMarkdown';
     }
-
-    function isMarkdownMonacoEditor(editor) {
-        if (!editor || !editor.getAttribute) return false;
-        if (editor.closest && editor.closest(MARKDOWN_MONACO_SKIP)) return false;
-        var node = editor;
-        for (var i = 0; i < 16 && node && node.nodeType === 1; i++) {
-            var mode = node.getAttribute('data-mode-id');
-            if (mode && MARKDOWN_MODE_IDS[mode]) return true;
-            if (isMarkdownUri(node.getAttribute('data-uri'))) return true;
-            node = node.parentElement;
-        }
-        var group = editor.closest && editor.closest('.editor-group-container, .split-view-view');
-        if (group) {
-            var tab = group.querySelector('.tab.active, .tab.selected, .tab[aria-selected="true"]');
-            var label = (tab && (tab.getAttribute('aria-label') || tab.textContent || '')) || '';
-            if (/\.(md|markdown|mdc|mdx)\b/i.test(label)) return true;
-        }
-        return false;
+    function isMarkdownEnabled() {
+        return MODE === 'chatAndMarkdown';
     }
 
     function isExcludedElement(el) {
         if (!el) return false;
         if (el.closest(CODE_EXCLUDE)) return true;
         var monaco = el.closest('.monaco-editor');
-        if (monaco && !el.closest(RICHTEXT_CONTEXT)) {
-            if (!isMarkdownMonacoEditor(monaco)) return true;
+        if (monaco && !el.closest(PLAN_CONTEXT) && !el.closest(MARKDOWN_EDITOR_CONTEXT)) {
+            return true;
         }
         if (el.closest('.node-mermaid')) return true;
         var tiptap = el.closest('.tiptap.ProseMirror');
-        return Boolean(tiptap && !tiptap.closest(TIPTAP_RICHTEXT_ALLOW) && !tiptap.closest(TIPTAP_PROMPT_ALLOW));
+        if (!tiptap) return false;
+        if (tiptap.closest(TIPTAP_PROMPT_ALLOW)) return false;
+        if (isChatEnabled() && tiptap.closest(TIPTAP_PLAN_ALLOW)) return false;
+        if (isMarkdownEnabled() && tiptap.closest(TIPTAP_MARKDOWN_ALLOW)) return false;
+        return true;
     }
 
     /* Plan and Markdown ProseMirror content is direction-managed exclusively
@@ -987,15 +295,17 @@
     function isInsidePlanEditorContent(el) {
         if (!el || !el.closest) return false;
         var proseMirror = el.closest('.ProseMirror');
-        return Boolean(proseMirror && proseMirror.closest(RICHTEXT_CONTEXT));
+        if (!proseMirror) return false;
+        if (isChatEnabled() && proseMirror.closest(PLAN_CONTEXT)) return true;
+        if (isMarkdownEnabled() && proseMirror.closest(MARKDOWN_EDITOR_CONTEXT)) return true;
+        return false;
     }
 
     var scanTimer = null;
     var observedRoots = new WeakSet();
     var planRootCounter = 0;
     var lastPlanStyleText = null;
-    var RTL_TEXT = /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\u0870-\u089F\u08A0-\u08FF\uFB1D-\uFB4F\uFB50-\uFDFF\uFE70-\uFEFE]/g;
-    var LTR_TEXT = /[A-Za-z]/g;
+    var HEALTH_SELECTOR = '.markdown-root, .aislash-editor-input, .composer-human-message, .agent-panel, .markdown-editor-react, .plan-editor, .ui-prompt-input-editor__input';
 
     function isExcludedMutation(mutation) {
         if (mutation.type === 'childList') {
@@ -1043,7 +353,6 @@
         if (!root || observedRoots.has(root)) return;
         observedRoots.add(root);
         var mo = new MutationObserver(function(mutations) {
-            applyMonacoLinesFromMutations(mutations);
             var dominated = true;
             for (var i = 0; i < mutations.length; i++) {
                 if (!isExcludedMutation(mutations[i])) {
@@ -1074,30 +383,12 @@
     }
 
     var appliedCount = 0;
-    function getMatches(text, pattern) {
-        return text.match(pattern) || [];
-    }
-
-    function getLtrTokenWeight(token) {
-        if (/[._/\\:]/.test(token)) return 0.25;
-        if (/^[A-Z0-9-]{2,}$/.test(token)) return 0.5;
-        if (/^[a-z]+[A-Z]/.test(token)) return 0.5;
-        return 1;
-    }
-
     function getTextDir(text) {
-        var value = text || '';
-        var rtlRuns = getMatches(value, RTL_TEXT);
-        var ltrTokens = getMatches(value, /[A-Za-z][A-Za-z0-9._/\\:-]*/g);
-        if (rtlRuns.length === 0) return 'ltr';
-        if (ltrTokens.length === 0) return 'rtl';
-
-        var rtlScore = rtlRuns.length * 1.5;
-        var ltrScore = 0;
-        for (var i = 0; i < ltrTokens.length; i++) {
-            ltrScore += getLtrTokenWeight(ltrTokens[i]);
+        var api = window.__cursorRtlDirection;
+        if (api && typeof api.getTextDir === 'function') {
+            return api.getTextDir(text, window.__cursorRtlThreshold);
         }
-        return rtlScore >= ltrScore ? 'rtl' : 'ltr';
+        return 'ltr';
     }
 
     function getMajorityDir(els) {
@@ -1196,7 +487,8 @@
     function shouldKeepQuestionnaireDir(el, currentDir, desiredDir) {
         if (!el.matches || currentDir !== 'rtl' || desiredDir !== 'ltr') return false;
         if (el.matches('.user-questionnaire-question-text')) {
-            return getMatches(getElementText(el), RTL_TEXT).length > 0;
+            var api = window.__cursorRtlDirection;
+            return Boolean(api && api.hasRtlChars && api.hasRtlChars(getElementText(el)));
         }
         return false;
     }
@@ -1278,8 +570,9 @@
         );
     }
 
-    function getRichTextRoots() {
-        var nodes = document.querySelectorAll(RICHTEXT_CONTEXT);
+    function getRichTextRoots(selector) {
+        if (!selector) return [];
+        var nodes = document.querySelectorAll(selector);
         var roots = [];
         for (var i = 0; i < nodes.length; i++) {
             var node = nodes[i];
@@ -1303,7 +596,15 @@
     }
 
     function applyPlanDir() {
-        var roots = getRichTextRoots();
+        var parts = [];
+        if (isChatEnabled()) parts.push(PLAN_CONTEXT);
+        if (isMarkdownEnabled()) parts.push(MARKDOWN_EDITOR_CONTEXT);
+        if (parts.length === 0) {
+            lastPlanStyleText = '';
+            planStyle.textContent = '';
+            return;
+        }
+        var roots = getRichTextRoots(parts.join(', '));
         var selector = [
             'h1',
             'h2',
@@ -1419,80 +720,57 @@
         } catch (e) {}
     }
 
-    function getViewLineDir(line) {
-        var text = line.textContent || '';
-        var hasRtl = getMatches(text, RTL_TEXT).length > 0;
-        var hasLtr = getMatches(text, /[A-Za-z]/g).length > 0;
-        if (!hasRtl && !hasLtr) {
-            return line.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
-        }
-        return getTextDir(text);
-    }
-
-    function setViewLineDir(line) {
-        if (!line || !line.setAttribute) return;
-        var desiredDir = getViewLineDir(line);
-        if (line.getAttribute('dir') !== desiredDir) {
-            line.setAttribute('dir', desiredDir);
-            appliedCount++;
+    function clearMonacoMarkdownDirs() {
+        var lines = document.querySelectorAll('.monaco-editor .view-lines .view-line[dir]');
+        for (var i = 0; i < lines.length; i++) {
+            lines[i].removeAttribute('dir');
         }
     }
 
-    function applyMonacoLinesFromMutations(mutations) {
-        for (var i = 0; i < mutations.length; i++) {
-            var mutation = mutations[i];
-            var target = mutation.target;
-            var el = target && (target.nodeType === 1 ? target : target.parentElement);
-            if (!el || !el.closest) continue;
-            var monaco = el.closest('.monaco-editor');
-            if (!monaco || !isMarkdownMonacoEditor(monaco)) continue;
-
-            if (mutation.type === 'childList') {
-                for (var j = 0; j < mutation.addedNodes.length; j++) {
-                    var added = mutation.addedNodes[j];
-                    if (!added || added.nodeType !== 1) continue;
-                    if (added.classList && added.classList.contains('view-line')) {
-                        setViewLineDir(added);
-                    }
-                    if (added.querySelectorAll) {
-                        var nested = added.querySelectorAll('.view-line');
-                        for (var k = 0; k < nested.length; k++) {
-                            setViewLineDir(nested[k]);
-                        }
-                    }
-                }
-            }
-
-            var line = el.classList && el.classList.contains('view-line')
-                ? el
-                : el.closest('.view-line');
-            if (line) setViewLineDir(line);
-        }
-    }
-
-    function applyMonacoMarkdownLineDir() {
-        var editors = document.querySelectorAll('.monaco-editor');
-        for (var i = 0; i < editors.length; i++) {
-            if (!isMarkdownMonacoEditor(editors[i])) continue;
-            var lines = editors[i].querySelectorAll('.view-lines .view-line');
-            for (var j = 0; j < lines.length; j++) {
-                setViewLineDir(lines[j]);
-            }
-        }
+    function getHealth() {
+        var hits = 0;
+        try {
+            hits = document.querySelectorAll(HEALTH_SELECTOR).length;
+        } catch (e) {}
+        return {
+            loaded: true,
+            mode: MODE,
+            appliedCount: appliedCount,
+            selectorHits: hits,
+            ts: Date.now()
+        };
     }
 
     function scanAll() {
-        scanRoot(document);
-        scanAgentPanels();
+        MODE = normalizeMode(window.__cursorRtlMode);
+        if (MODE === 'disabled') {
+            clearMonacoMarkdownDirs();
+            lastPlanStyleText = '';
+            planStyle.textContent = '';
+            return;
+        }
+        if (isChatEnabled()) {
+            scanRoot(document);
+            scanAgentPanels();
+            try {
+                walkShadows(document.documentElement, scanRoot);
+            } catch (e) {}
+        }
         applyPlanDir();
-        applyMonacoMarkdownLineDir();
-        try {
-            walkShadows(document.documentElement, scanRoot);
-        } catch (e) {}
+        clearMonacoMarkdownDirs();
     }
 
     window.__cursorRtlScanAll = scanAll;
     window.__cursorRtlApplyPlanDir = applyPlanDir;
+    window.__cursorRtlGetHealth = getHealth;
+    window.__cursorRtlSetThreshold = function(next) {
+        window.__cursorRtlThreshold = next;
+    };
+    window.__cursorRtlSetMode = function(next) {
+        MODE = normalizeMode(next);
+        window.__cursorRtlMode = MODE;
+        scanAll();
+    };
 
     function scheduleScan() {
         if (scanTimer) return;
@@ -1504,13 +782,6 @@
 
     window.addEventListener('focus', scheduleScan);
     document.addEventListener('visibilitychange', scheduleScan);
-    document.addEventListener('input', function(event) {
-        var target = event.target;
-        if (!target || !target.closest) return;
-        var monaco = target.closest('.monaco-editor');
-        if (!monaco || !isMarkdownMonacoEditor(monaco)) return;
-        applyMonacoMarkdownLineDir();
-    }, true);
 
     attachObserver(document.documentElement);
     attachAllCurrentShadowObservers();

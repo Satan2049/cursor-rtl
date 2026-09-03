@@ -2,7 +2,7 @@
   "name": "cursor-rtl",
   "displayName": "Cursor RTL Chat",
   "description": "Smart multi-language RTL support for Cursor AI Chat, Plan files, and Markdown editors. Auto-detects Hebrew, Arabic, and Persian text direction per element while keeping code blocks in LTR.",
-  "version": "1.1.2",
+  "version": "1.2.6",
   "publisher": "Satan2049",
   "license": "MIT",
   "icon": "resources/icon.png",
@@ -44,8 +44,12 @@
         "title": "Cursor RTL: Enable RTL Support"
       },
       {
+        "command": "cursorRtl.disableTemporarily",
+        "title": "Cursor RTL: Disable (Keep Patch)"
+      },
+      {
         "command": "cursorRtl.disable",
-        "title": "Cursor RTL: Disable RTL Support"
+        "title": "Cursor RTL: Remove Patch"
       },
       {
         "command": "cursorRtl.status",
@@ -57,18 +61,46 @@
       },
       {
         "command": "cursorRtl.toggle",
-        "title": "Cursor RTL: Toggle RTL Support"
+        "title": "Cursor RTL: Toggle Disabled"
       }
     ],
     "markdown.previewStyles": [
       "./resources/markdown-preview-rtl.css"
     ],
     "markdown.previewScripts": [
+      "./resources/direction.js",
       "./resources/markdown-preview-rtl.js"
     ],
     "configuration": {
       "title": "Cursor RTL",
       "properties": {
+        "cursorRtl.mode": {
+          "type": "string",
+          "enum": [
+            "chat",
+            "chatAndMarkdown",
+            "disabled"
+          ],
+          "enumItemLabels": [
+            "Chat only",
+            "Chat and Markdown",
+            "Disabled"
+          ],
+          "enumDescriptions": [
+            "Apply RTL to Cursor AI Chat only (default)",
+            "Apply RTL to AI Chat and Markdown editors / preview",
+            "Temporarily stop applying RTL. The patch stays installed until you remove it."
+          ],
+          "default": "chat",
+          "description": "Where Cursor RTL should apply. Disabled is temporary and does not remove the patch."
+        },
+        "cursorRtl.rtlThreshold": {
+          "type": "number",
+          "default": 1.5,
+          "minimum": 0.5,
+          "maximum": 4,
+          "description": "How strongly RTL characters count versus Latin tokens when choosing direction. Higher values make mixed lines more likely to be RTL."
+        },
         "cursorRtl.autoReapply": {
           "type": "boolean",
           "default": true,

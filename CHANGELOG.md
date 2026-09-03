@@ -2,13 +2,30 @@
 
 All notable changes to the "cursor-rtl" extension will be documented in this file.
 
+## [Unreleased]
+
+## [1.2.6] - 2026-09-03
+
+### Added
+
+- `cursorRtl.mode` setting: Chat only (default), Chat and Markdown, or Disabled (temporary)
+- Separate **Remove Patch** command; Disable no longer uninstalls the patch
+- `cursorRtl.rtlThreshold` setting (default 1.5) to tune mixed-language direction scoring
+- Status bar `RTL: NO RUNTIME` when the patch is installed but the workbench runtime is missing or stale
+- Runtime health probe written to `cursor-rtl-health.json` (selector matches and applied-dir count)
+
+### Changed
+
+- Markdown RTL applies to the in-editor **Preview** toggle only; the **Markdown** source editor stays LTR so editing is not disrupted
+- Classic Markdown preview is gated by `cursor-rtl-mode.json` instead of mutating user `markdown.styles`
+- RTL CSS lives in `resources/rtl.css`; shared direction scoring lives in `src/direction.ts`
+
 ## [1.1.2] - 2026-08-13
 
 ### Added
 
 - RTL for Cursor's native **Preview | Markdown** editor (TipTap/ProseMirror), using the same CSS-based direction as Plan files
 - RTL for the classic Markdown side preview via `markdown.previewStyles` / `markdown.previewScripts`
-- Per-line RTL in the Monaco Markdown source editor: only Hebrew/Arabic/Persian lines align right; English lines stay left
 
 ### Fixed
 
