@@ -2,7 +2,7 @@
   "name": "cursor-rtl",
   "displayName": "Cursor RTL Chat",
   "description": "Smart multi-language RTL support for Cursor AI Chat, Plan files, and Markdown editors. Auto-detects Hebrew, Arabic, and Persian text direction per element while keeping code blocks in LTR.",
-  "version": "1.2.6",
+  "version": "1.2.7",
   "publisher": "Satan2049",
   "license": "MIT",
   "icon": "resources/icon.png",

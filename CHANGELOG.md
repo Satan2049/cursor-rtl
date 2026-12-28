@@ -4,6 +4,12 @@ All notable changes to the "cursor-rtl" extension will be documented in this fil
 
 ## [Unreleased]
 
+## [1.2.7] - 2026-12-28
+
+### Fixed
+
+- Chat and Markdown Preview no longer clips overflowing RTL text; long lines wrap instead of being cut off
+
 ## [1.2.6] - 2026-09-03
 
 ### Added

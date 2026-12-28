@@ -566,7 +566,10 @@
         rules.push(
             '[data-cursor-rtl-richtext-root="' + rootId + '"] .tiptap.ProseMirror > ' +
             relativeSelector +
-            ' { direction: ' + desiredDir + ' !important; unicode-bidi: isolate !important; text-align: start !important; }'
+            ' { direction: ' + desiredDir +
+            ' !important; unicode-bidi: isolate !important; text-align: start !important;' +
+            ' max-width: 100% !important; min-width: 0 !important;' +
+            ' overflow-wrap: anywhere !important; word-break: break-word !important; }'
         );
     }
 
@@ -632,15 +635,20 @@
             for (var n = 0; n < nestedEditors.length; n++) {
                 editors.push(nestedEditors[n]);
             }
+            if (editors.length > 0) {
+                rules.push(
+                    '[data-cursor-rtl-richtext-root="' + rootId + '"] .tiptap.ProseMirror {' +
+                    ' max-width: 100% !important;' +
+                    ' min-width: 0 !important;' +
+                    ' overflow-wrap: anywhere !important;' +
+                    ' word-break: break-word !important;' +
+                    ' box-sizing: border-box !important;' +
+                    ' }'
+                );
+            }
             for (var e = 0; e < editors.length; e++) {
                 var editor = editors[e];
                 if (isExcludedElement(editor)) continue;
-                var editorDir = getDesiredDir(editor);
-                rules.push(
-                    '[data-cursor-rtl-richtext-root="' + rootId + '"] .tiptap.ProseMirror { direction: ' +
-                    editorDir +
-                    ' !important; text-align: start !important; }'
-                );
                 var planEls = editor.querySelectorAll(selector);
                 for (var p = 0; p < planEls.length; p++) {
                     try {

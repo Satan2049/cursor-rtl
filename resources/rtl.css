@@ -22,6 +22,8 @@
         .composer-rendered-message .composer-human-message div:has(> div > .aislash-editor-input-readonly),
         .composer-rendered-message .composer-human-message div:has(> div > .aislash-editor-input) {
             flex-grow: 1 !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
         }
 
         .markdown-root ul,
@@ -73,11 +75,53 @@
         .plan-editor .tiptap.ProseMirror table,
         .ui-plan-editor .tiptap.ProseMirror table,
         .ui-rich-text-editor.plan-editor__richtext .tiptap.ProseMirror table,
-        .markdown-editor-react table,
-        .markdown-editor-react__richtext-content table,
         table.markdown-table {
             width: max-content !important;
             min-width: 100% !important;
+            border-collapse: collapse !important;
+        }
+
+        .markdown-editor-react,
+        .markdown-editor-react__richtext,
+        .markdown-editor-react__richtext-content,
+        .markdown-editor-react .ProseMirror,
+        .markdown-editor-react__richtext-content.ProseMirror {
+            max-width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+        }
+
+        .markdown-editor-react .ProseMirror,
+        .markdown-editor-react__richtext-content.ProseMirror,
+        .markdown-editor-react .ProseMirror p,
+        .markdown-editor-react .ProseMirror li,
+        .markdown-editor-react .ProseMirror h1,
+        .markdown-editor-react .ProseMirror h2,
+        .markdown-editor-react .ProseMirror h3,
+        .markdown-editor-react .ProseMirror h4,
+        .markdown-editor-react .ProseMirror h5,
+        .markdown-editor-react .ProseMirror h6,
+        .markdown-editor-react .ProseMirror blockquote,
+        .markdown-editor-react__richtext-content.ProseMirror p,
+        .markdown-editor-react__richtext-content.ProseMirror li,
+        .markdown-editor-react__richtext-content.ProseMirror h1,
+        .markdown-editor-react__richtext-content.ProseMirror h2,
+        .markdown-editor-react__richtext-content.ProseMirror h3,
+        .markdown-editor-react__richtext-content.ProseMirror h4,
+        .markdown-editor-react__richtext-content.ProseMirror h5,
+        .markdown-editor-react__richtext-content.ProseMirror h6,
+        .markdown-editor-react__richtext-content.ProseMirror blockquote {
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+        }
+
+        .markdown-editor-react table,
+        .markdown-editor-react__richtext-content table {
+            width: 100% !important;
+            max-width: 100% !important;
+            table-layout: auto !important;
             border-collapse: collapse !important;
         }
 
@@ -674,4 +718,8 @@
         .agent-panel .markdown-section[dir="rtl"] {
             unicode-bidi: isolate !important;
             text-align: start !important;
+            max-width: 100% !important;
+            min-width: 0 !important;
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
         }

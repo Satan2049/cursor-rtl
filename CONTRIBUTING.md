@@ -17,8 +17,8 @@ Press **F5** in Cursor to launch Extension Development Host.
 
 ```bash
 git add .
-git commit -m "Release v1.2.6"
-git tag v1.2.6
+git commit -m "Release v1.2.7"
+git tag v1.2.7
 git push origin main --tags
 ```
 
@@ -30,7 +30,7 @@ git push origin main --tags
 
 ```bash
 npx ovsx create-namespace cursor-rtl -p YOUR_TOKEN
-npx ovsx publish cursor-rtl-1.2.6.vsix -p YOUR_TOKEN
+npx ovsx publish cursor-rtl-1.2.7.vsix -p YOUR_TOKEN
 ```
 
 Sign in at https://open-vsx.org with GitHub and create a token at https://open-vsx.org/user-settings/tokens

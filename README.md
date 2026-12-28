@@ -10,7 +10,7 @@ Smart multi-language **Right-to-Left (RTL)** support for **Cursor IDE** chat, Pl
 - **Mixed-language support** — Hebrew/Arabic/Persian paragraphs align right; English-heavy content stays left
 - **Code-safe** — code blocks, terminals, tool calls, and UI controls remain LTR
 - **Plan editor support** — RTL works in Cursor Plan markdown views
-- **Markdown editor support** — optional RTL in Cursor's native **Preview** view and the classic side preview (`cursorRtl.mode`: Chat and Markdown). The **Markdown** source/edit view stays LTR so typing is not disrupted.
+- **Markdown editor support** — optional RTL in Cursor's native **Preview** view and the classic side preview (`cursorRtl.mode`: Chat and Markdown). The **Markdown** source/edit view stays LTR so typing is not disrupted. Long RTL lines wrap instead of being clipped.
 - **Status bar indicator** — click to enable, disable, or check status; warns if the runtime did not load after a Cursor update
 - **Auto-reapply** — restores the patch automatically after Cursor updates (configurable)
 - **Tunable mixed-language scoring** — `cursorRtl.rtlThreshold` controls how easily mixed lines become RTL
@@ -24,12 +24,12 @@ Smart multi-language **Right-to-Left (RTL)** support for **Cursor IDE** chat, Pl
 
 ### From GitHub Release (recommended)
 
-1. Download [`cursor-rtl-1.2.6.vsix`](https://github.com/Satan2049/cursor-rtl/releases/download/v1.2.6/cursor-rtl-1.2.6.vsix) from [Releases](https://github.com/Satan2049/cursor-rtl/releases)
+1. Download [`cursor-rtl-1.2.7.vsix`](https://github.com/Satan2049/cursor-rtl/releases/download/v1.2.7/cursor-rtl-1.2.7.vsix) from [Releases](https://github.com/Satan2049/cursor-rtl/releases)
 2. Verify SHA256 (see [checksums.sha256](checksums.sha256))
 3. Install:
 
 ```powershell
-cursor --install-extension cursor-rtl-1.2.6.vsix
+cursor --install-extension cursor-rtl-1.2.7.vsix
 ```
 
 Or press **Ctrl+Shift+P** → **Extensions: Install from VSIX...** → select the file.
@@ -94,20 +94,20 @@ Use the status bar or Settings (`cursorRtl.mode`): **Chat only** (default), **Ch
 Verify downloads with SHA256:
 
 ```powershell
-Get-FileHash -Path cursor-rtl-1.2.6.vsix -Algorithm SHA256
+Get-FileHash -Path cursor-rtl-1.2.7.vsix -Algorithm SHA256
 ```
 
-Expected hash for v1.2.6:
+Expected hash for v1.2.7:
 
 ```
-BFDC4F13B5CBE4AB1962F0861CE9891404B9F5C20EFCB9546E62C078A67B8921
+728560E522DBD8665753DBF28C5984F4A074259292713F7767A5FD5CEBAB7C2B
 ```
 
 Official checksums: [checksums.sha256](checksums.sha256)
 
 VirusTotal page for this build:
 
-https://www.virustotal.com/gui/file/bfdc4f13b5cbe4ab1962f0861ce9891404b9f5c20efcb9546e62c078a67b8921
+https://www.virustotal.com/gui/file/728560e522dbd8665753dbf28c5984f4a074259292713f7767a5fd5cebab7c2b
 
 ## How it works
 

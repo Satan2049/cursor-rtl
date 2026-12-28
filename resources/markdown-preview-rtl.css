@@ -47,4 +47,7 @@ html.cursor-rtl-markdown-on h6[dir="rtl"],
 html.cursor-rtl-markdown-on blockquote[dir="rtl"] {
     unicode-bidi: isolate;
     text-align: start;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }

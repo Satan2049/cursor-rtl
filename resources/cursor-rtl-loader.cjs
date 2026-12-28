@@ -22,7 +22,7 @@
         console.warn(LOG_PREFIX, "FATAL: cannot write log to", LOG_FILE, initErr.message);
     }
 
-    log("pid=" + process.pid, "version=1.2.6");
+    log("pid=" + process.pid, "version=1.2.7");
 
     var electron;
     try {
